@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{registered_users, sessions, welcome};
+use crate::http::handlers::{registered_users, sessions, tasks, welcome};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -13,6 +13,10 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/", welcome::show);
+        route.get("/tasks", tasks::index);
+        route.post("/tasks", tasks::store);
+        route.patch("/tasks/{task}", tasks::update);
+        route.delete("/tasks/{task}", tasks::destroy);
         route.post("/logout", sessions::destroy);
     });
 

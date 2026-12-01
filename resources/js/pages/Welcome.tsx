@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
@@ -15,6 +15,13 @@ export default function Welcome({ laravelVersion }: Props) {
         <>
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
+
+                <Link
+                    href="/tasks"
+                    className="absolute top-6 left-6 rounded-lg bg-[#a9321e] px-4 py-2 text-sm font-medium text-white hover:bg-[#882717] focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                    Task board
+                </Link>
 
                 <Form action="/logout" method="post" disableWhileProcessing className="absolute top-6 right-6">
                     <button
