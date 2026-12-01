@@ -9,28 +9,28 @@ async fn guests_are_redirected_to_login(app: Application) {
         .assert_ok()
         .assert_inertia()
         .component("Auth")
-        .where_("mode", "login");
+        .equals("mode", "login");
     app.get("/register")
         .await
         .assert_ok()
         .assert_inertia()
         .component("Auth")
-        .where_("mode", "register");
+        .equals("mode", "register");
 }
 
 #[laravel::test]
 async fn the_welcome_page_renders_for_authenticated_users(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.acting_as(&user)
-        .get("/")
+    app.get("/")
+        .acting_as(&user)
         .await
         .assert_ok()
         .assert_inertia()
         .component("Welcome");
 
     for path in ["/login", "/register"] {
-        app.acting_as(&user).get(path).await.assert_redirect_to("/");
+        app.get(path).acting_as(&user).await.assert_redirect_to("/");
     }
 
     Ok(())

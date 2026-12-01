@@ -15,3 +15,22 @@ pub async fn database() -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[seeder(without_events)]
+pub async fn local_admin() -> laravel::Result<()> {
+    if !laravel::config().app.env.is_local() {
+        return Err(laravel::Error::msg("The local_admin seeder requires APP_ENV=local."));
+    }
+
+    User::first_or_create(
+        User::email.eq("admin@example.com"),
+        create!(User {
+            name: "Admin",
+            password: "password",
+            ..
+        }),
+    )
+    .await?;
+
+    Ok(())
+}

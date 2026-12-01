@@ -27,7 +27,10 @@ async fn registration_creates_an_account_and_starts_a_session(app: Application) 
 
 #[laravel::test]
 async fn registration_rejects_duplicate_email_and_mismatched_passwords(app: Application) -> laravel::Result<()> {
-    User::factory().email("taylor@example.com").create().await?;
+    User::factory()
+        .state(|user, _| user.email("taylor@example.com"))
+        .create()
+        .await?;
 
     app.post("/register")
         .from("/register")
@@ -47,14 +50,13 @@ async fn registration_rejects_duplicate_email_and_mismatched_passwords(app: Appl
 #[laravel::test]
 async fn users_can_log_in_and_log_out(app: Application) -> laravel::Result<()> {
     User::factory()
-        .email("taylor@example.com")
-        .password("a-long-password")
+        .state(|user, _| user.email("admin@example").password("password"))
         .create()
         .await?;
 
     app.post("/login")
         .from("/login")
-        .form([("email", "taylor@example.com"), ("password", "wrong-password")])
+        .form([("email", "admin@example"), ("password", "wrong-password")])
         .await
         .assert_redirect_back_with_errors(&["email"])
         .assert_guest();
@@ -62,7 +64,7 @@ async fn users_can_log_in_and_log_out(app: Application) -> laravel::Result<()> {
     let login = app
         .post("/login")
         .from("/login")
-        .form([("email", "Taylor@Example.com"), ("password", "a-long-password")])
+        .form([("email", "Admin@Example"), ("password", "password")])
         .await;
     login.assert_redirect_to("/");
     app.get("/").with_cookies_from(&login).await.assert_ok();
